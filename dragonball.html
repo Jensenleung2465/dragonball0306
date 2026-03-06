@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七龍珠 Dragon Ball</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 導航欄 */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px 50px;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b35, #f7931e, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 107, 53, 0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #ff6b35, #ffd700);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* 英雄區 */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255, 107, 53, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 215, 0, 0.3) 0%, transparent 50%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .dragon-ball {
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle at 30% 30%, #ffd700, #ff8c00, #cc6600);
+            border-radius: 50%;
+            position: relative;
+            margin-bottom: 30px;
+            box-shadow: 
+                0 0 60px rgba(255, 215, 0, 0.6),
+                inset -10px -10px 30px rgba(0, 0, 0, 0.3);
+            animation: float 3s ease-in-out infinite, rotate 20s linear infinite;
+        }
+
+        .dragon-ball::before {
+            content: '★';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 40px;
+            color: #cc3300;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hero h1 {
+            font-size: 60px;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #fff, #ffd700, #ff6b35);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.5)); }
+            to { filter: drop-shadow(0 0 40px rgba(255, 107, 53, 0.8)); }
+        }
+
+        .hero p {
+            font-size: 20px;
+            color: #ccc;
+            max-width: 600px;
+            line-height: 1.8;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        /* 內容區塊 */
+        section {
+            padding: 100px 50px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 42px;
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b35, #ffd700);
+            border-radius: 2px;
+        }
+
+        /* 角色卡片 */
+        .characters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .character-card {
+            background: linear-gradient(145deg, #2a2a4a, #1a1a2e);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.4s;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .character-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .character-card:hover::before {
+            left: 100%;
+        }
+
+        .character-card:hover {
+            transform: translateY(-10px);
+            border-color: #ffd700;
+            box-shadow: 0 20px 40px rgba(255, 215, 0, 0.2);
+        }
+
+        .character-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            position: relative;
+        }
+
+        .goku { background: linear-gradient(135deg, #ff6b35, #f7931e); }
+        .vegeta { background: linear-gradient(135deg, #2d5a27, #4a9b3c); }
+        .gohan { background: linear-gradient(135deg, #4a148c, #7c43bd); }
+        .piccolo { background: linear-gradient(135deg, #1b5e20, #4caf50); }
+        .frieza { background: linear-gradient(135deg, #7b1fa2, #e1bee7); }
+        .cell { background: linear-gradient(135deg, #00695c, #4db6ac); }
+
+        .character-name {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+
+        .character-race {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .power-level {
+            background: rgba(255, 107, 53, 0.2);
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-bottom: 15px;
+            border: 1px solid #ff6b35;
+        }
+
+        .character-desc {
+            color: #aaa;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        /* 故事線時間軸 */
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #ff6b35, #ffd700, #ff6b35);
+            border-radius: 2px;
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: flex-end;
+            padding-right: 50%;
+            position: relative;
+            margin-bottom: 50px;
+        }
+
+        .timeline-item:nth-child(even) {
+            justify-content: flex-start;
+            padding-right: 0;
+            padding-left: 50%;
+        }
+
+        .timeline-content {
+            background: linear-gradient(145deg, #2a2a4a, #1a1a2e);
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 400px;
+            margin: 0 30px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .timeline-content:hover {
+            border-color: #ffd700;
+            transform: scale(1.02);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: #ffd700;
+            border-radius: 50%;
+            border: 4px solid #1a1a2e;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .timeline-year {
+            color: #ff6b35;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .timeline-title {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .timeline-desc {
+            color: #aaa;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* 變身展示 */
+        .transformations {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .transformation {
+            width: 150px;
+            height: 200px;
+            background: linear-gradient(145deg, #2a2a4a, #1a1a2e);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.4s;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .transformation:hover {
+            transform: scale(1.1);
+            border-color: #ffd700;
+        }
+
+        .transformation-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .transformation:hover .transformation-icon {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 20px currentColor);
+        }
+
+        .transformation-name {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .ssj1 { color: #ffd700; }
+        .ssj2 { color: #ff8c00; }
+        .ssj3 { color: #ff6b35; }
+        .ssj4 { color: #dc143c; }
+        .ssg { color: #ff1744; }
+        .ssb { color: #00bfff; }
+        .mui { color: #e0e0e0; }
+
+        /* 技能條 */
+        .skills-section {
+            background: linear-gradient(145deg, #1a1a2e, #0f3460);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 40px;
+        }
+
+        .skill-item {
+            margin-bottom: 25px;
+        }
+
+        .skill-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .skill-name {
+            color: #ffd700;
+        }
+
+        .skill-percent {
+            color: #ff6b35;
+        }
+
+        .skill-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .skill-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b35, #ffd700);
+            border-radius: 6px;
+            transition: width 1.5s ease-out;
+            position: relative;
+        }
+
+        .skill-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* 互動按鈕 */
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(45deg, #ff6b35, #ffd700);
+            color: #1a1a2e;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+        }
+
+        /* 頁尾 */
+        footer {
+            background: #0a0a0a;
+            padding: 50px;
+            text-align: center;
+            border-top: 2px solid #ff6b35;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .social-links a {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(145deg, #2a2a4a, #1a1a2e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffd700;
+            font-size: 20px;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .social-links a:hover {
+            background: linear-gradient(145deg, #ff6b35, #ffd700);
+            color: #1a1a2e;
+            transform: translateY(-5px);
+        }
+
+        /* 粒子效果 */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #ffd700;
+            border-radius: 50%;
+            animation: particle-float 15s infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes particle-float {
+            0%, 100% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* 能量爆發效果 */
+        .energy-burst {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.8), transparent);
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0;
+        }
+
+        .energy-burst.active {
+            animation: burst 1s ease-out;
+        }
+
+        @keyframes burst {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 1;
+            }
+            100% {
+                width: 200vw;
+                height: 200vw;
+                opacity: 0;
+            }
+        }
+
+        /* 響應式設計 */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 36px;
+            }
+            
+            section {
+                padding: 60px 20px;
+            }
+            
+            .timeline::before {
+                left: 20px;
+            }
+            
+            .timeline-item,
+            .timeline-item:nth-child(even) {
+                justify-content: flex-start;
+                padding-left: 50px;
+                padding-right: 0;
+            }
+            
+            .timeline-dot {
+                left: 20px;
+            }
+        }
+
+        /* 滾動顯示動畫 */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- 能量爆發效果 -->
+    <div class="energy-burst" id="energyBurst"></div>
+
+    <!-- 導航 -->
+    <nav>
+        <div class="logo">🐉 DRAGON BALL</div>
+        <ul class="nav-links">
+            <li><a href="#home">首頁</a></li>
+            <li><a href="#characters">角色</a></li>
+            <li><a href="#story">故事</a></li>
+            <li><a href="#transformations">變身</a></li>
+            <li><a href="#skills">戰鬥力</a></li>
+        </ul>
+    </nav>
+
+    <!-- 英雄區 -->
+    <section class="hero" id="home">
+        <div class="dragon-ball"></div>
+        <h1>七龍珠 DRAGON BALL</h1>
+        <p>鳥山明創作的傳奇漫畫，講述孫悟空從少年到宇宙最強戰士的成長歷程。收集七顆龍珠，召喚神龍實現願望！</p>
+        <a href="#characters" class="btn">探索世界</a>
+        <div class="scroll-indicator">⬇</div>
+    </section>
+
+    <!-- 角色介紹 -->
+    <section id="characters">
+        <h2 class="section-title reveal">主要角色</h2>
+        <div class="characters-grid">
+            <div class="character-card reveal">
+                <div class="character-avatar goku">🐵</div>
+                <h3 class="character-name">孫悟空</h3>
+                <p class="character-race">賽亞人 / 地球長大</p>
+                <div class="power-level">戰鬥力: ∞</div>
+                <p class="character-desc">主角，純真善良的賽亞人，熱愛戰鬥與修煉。從小被送到地球，成為守護地球的最強戰士。</p>
+            </div>
+            
+            <div class="character-card reveal">
+                <div class="character-avatar vegeta">👑</div>
+                <h3 class="character-name">貝吉塔</h3>
+                <p class="character-race">賽亞人王子</p>
+                <div class="power-level">戰鬥力: ∞</div>
+                <p class="character-desc">賽亞人王子，自尊心極高。最初是敵人，後來成為悟空的勁敵兼戰友，永遠追逐著悟空的背影。</p>
+            </div>
+            
+            <div class="character-card reveal">
+                <div class="character-avatar gohan">📚</div>
+                <h3 class="character-name">孫悟飯</h3>
+                <p class="character-race">賽亞人混血</p>
+                <div class="power-level">戰鬥力: 潛力無限</div>
+                <p class="character-desc">悟空的長子，擁有驚人潛力。更喜歡讀書而非戰鬥，但在危急時刻總能爆發驚人力量。</p>
+            </div>
+
+           
+            <div class="character-card reveal">
+                <div class="character-avatar gohan">📚</div>
+                <h3 class="character-name">何主任</h3>
+                <p class="character-race">印度人</p>
+                <div class="power-level">戰鬥力: 潛力無限</div>
+                <p class="character-desc">更喜歡罵人。</p>
+            </div>
+            
+            <div class="character-card reveal">
+                <div class="character-avatar piccolo">👽</div>
+                <h3 class="character-name">比克</h3>
+                <p class="character-race">那美克星人</p>
+                <div class="power-level">戰鬥力: 持續成長</div>
+                <p class="character-desc">曾是悟空的敵人，後成為悟飯的導師。冷靜沉著的策略家，多次在關鍵時刻拯救地球。</p>
+            </div>
+            
+            <div class="character-card reveal">
+                <div class="character-avatar frieza">❄️</div>
+                <h3 class="character-name">弗力札</h3>
+                <p class="character-race">宇宙帝王</p>
+                <div class="power-level">戰鬥力: 1億2000萬+</div>
+                <p class="character-desc">宇宙最邪惡的帝王，摧毀貝吉塔行星的凶手。擁有多重變身形態，是賽亞人的宿敵。</p>
+            </div>
+            
+            <div class="character-card reveal">
+                <div class="character-avatar cell">🦗</div>
+                <h3 class="character-name">賽魯</h3>
+                <p class="character-race">人造生命體</p>
+                <div class="power-level">戰鬥力: 完全體</div>
+                <p class="character-desc">由格羅博士製造的人造人，吸收17號和18號成為完全體。舉辦賽魯遊戲挑戰地球戰士。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 故事線 -->
+    <section id="story">
+        <h2 class="section-title reveal">故事篇章</h2>
+        <div class="timeline">
+            <div class="timeline-item reveal">
+                <div class="timeline-content">
+                    <div class="timeline-year">1984-1989</div>
+                    <h3 class="timeline-title">七龍珠</h3>
+                    <p class="timeline-desc">孫悟空的童年冒險，尋找七龍珠的旅程。結識布瑪、克林、龜仙人等夥伴，參加天下第一武道會。</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            
+            <div class="timeline-item reveal">
+                <div class="timeline-content">
+                    <div class="timeline-year">1989-1993</div>
+                    <h3 class="timeline-title">賽亞人篇</h3>
+                    <p class="timeline-desc">悟空的賽亞人身份揭曉，哥哥拉帝茲來襲。貝吉塔和那霸入侵地球，悟空在界王處修煉，首次變身超級賽亞人。</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            
+            <div class="timeline-item reveal">
+                <div class="timeline-content">
+                    <div class="timeline-year">1991-1992</div>
+                    <h3 class="timeline-title">弗力札篇</h3>
+                    <p class="timeline-desc">前往那美克星尋找龍珠，與弗力札軍團激戰。悟空變身超級賽亞人，為被殺害的克林報仇，擊敗宇宙帝王。</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            
+            <div class="timeline-item reveal">
+                <div class="timeline-content">
+                    <div class="timeline-year">1992-1993</div>
+                    <h3 class="timeline-title">人造人/賽魯篇</h3>
+                    <p class="timeline-desc">來自未來的特南克斯警告人造人危機。賽魯誕生並舉辦賽魯遊戲，悟飯超越父親成為超級賽亞人2。</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            
+            <div class="timeline-item reveal">
+                <div class="timeline-content">
+                    <div class="timeline-year">1993-1995</div>
+                    <h3 class="timeline-title">魔人普烏篇</h3>
+                    <p class="timeline-desc">魔法師巴比提喚醒魔人普烏。悟空展現超級賽亞人3，最終以元氣彈消滅原始普烏，並轉世為烏普。</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            
+            <div class="timeline-item reveal">
+                <div class="timeline-content">
+                    <div class="timeline-year">2015-2018</div>
+                    <h3 class="timeline-title">龍珠超</h3>
+                    <p class="timeline-desc">破壞神比魯斯甦醒，宇宙武道會展開。悟空達成超級賽亞人之神、超藍、自在極意功等新境界。</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 變身形態 -->
+    <section id="transformations">
+        <h2 class="section-title reveal">超級賽亞人變身</h2>
+        <div class="transformations">
+            <div class="transformation ssj1 reveal" onclick="burst(this)">
+                <div class="transformation-icon">🔥</div>
+                <div class="transformation-name">超級賽亞人</div>
+            </div>
+            <div class="transformation ssj2 reveal" onclick="burst(this)">
+                <div class="transformation-icon">⚡</div>
+                <div class="transformation-name">超級賽亞人2</div>
+            </div>
+            <div class="transformation ssj3 reveal" onclick="burst(this)">
+                <div class="transformation-icon">💥</div>
+                <div class="transformation-name">超級賽亞人3</div>
+            </div>
+            <div class="transformation ssj4 reveal" onclick="burst(this)">
+                <div class="transformation-icon">🐒</div>
+                <div class="transformation-name">超級賽亞人4</div>
+            </div>
+            <div class="transformation ssg reveal" onclick="burst(this)">
+                <div class="transformation-icon">🔴</div>
+                <div class="transformation-name">超級賽亞人之神</div>
+            </div>
+            <div class="transformation ssb reveal" onclick="burst(this)">
+                <div class="transformation-icon">🔵</div>
+                <div class="transformation-name">超級賽亞人藍</div>
+            </div>
+            <div class="transformation mui reveal" onclick="burst(this)">
+                <div class="transformation-icon">✨</div>
+                <div class="transformation-name">自在極意功</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 戰鬥力分析 -->
+    <section id="skills">
+        <h2 class="section-title reveal">戰鬥力分析</h2>
+        <div class="skills-section reveal">
+            <div class="skill-item">
+                <div class="skill-header">
+                    <span class="skill-name">孫悟空 - 綜合戰力</span>
+                    <span class="skill-percent">100%</span>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-fill" data-width="100"></div>
+                </div>
+            </div>
+            <div class="skill-item">
+                <div class="skill-header">
+                    <span class="skill-name">貝吉塔 - 綜合戰力</span>
+                    <span class="skill-percent">98%</span>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-fill" data-width="98"></div>
+                </div>
+            </div>
+            <div class="skill-item">
+                <div class="skill-header">
+                    <span class="skill-name">悟飯 - 潛力</span>
+                    <span class="skill-percent">95%</span>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-fill" data-width="95"></div>
+                </div>
+            </div>
+            <div class="skill-item">
+                <div class="skill-header">
+                    <span class="skill-name">比克 - 戰術智慧</span>
+                    <span class="skill-percent">90%</span>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-fill" data-width="90"></div>
+                </div>
+            </div>
+            <div class="skill-item">
+                <div class="skill-header">
+                    <span class="skill-name">弗力札 - 邪惡指數</span>
+                    <span class="skill-percent">100%</span>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-fill" data-width="100"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer>
+        <div class="footer-content">
+            <h3>🐉 七龍珠 Dragon Ball 🐉</h3>
+            <p>© Jensen Leung jensenleung2465 2026 Jensen@givemetocode.com</p>
+            <p>粉絲的朋友的製作網站 | 致敬經典和慶祝dragoballhero0306的生日</p>
+        </div>
+    </footer>
+
+    <script>
+        // 創建粒子效果
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // 能量爆發效果
+        function burst(element) {
+            const burst = document.getElementById('energyBurst');
+            const rect = element.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            burst.style.left = centerX + 'px';
+            burst.style.top = centerY + 'px';
+            burst.classList.remove('active');
+            void burst.offsetWidth; // 觸發重繪
+            burst.classList.add('active');
+            
+            // 播放音效（可選）
+            console.log('變身！' + element.querySelector('.transformation-name').textContent);
+        }
+
+        // 滾動顯示動畫
+        function revealOnScroll() {
+            const reveals = document.querySelectorAll('.reveal');
+            
+            reveals.forEach(element => {
+                const windowHeight = window.innerHeight;
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        }
+
+        // 技能條動畫
+        function animateSkillBars() {
+            const skillFills = document.querySelectorAll('.skill-fill');
+            
+            skillFills.forEach(fill => {
+                const rect = fill.getBoundingClientRect();
+                const windowHeight = window.innerHeight;
+                
+                if (rect.top < windowHeight && rect.bottom > 0) {
+                    const width = fill.getAttribute('data-width');
+                    fill.style.width = width + '%';
+                }
+            });
+        }
+
+        // 平滑滾動
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // 導航欄滾動效果
+        function handleNavScroll() {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 100) {
+                nav.style.background = 'rgba(0, 0, 0, 0.95)';
+                nav.style.boxShadow = '0 5px 30px rgba(0, 0, 0, 0.5)';
+            } else {
+                nav.style.background = 'rgba(0, 0, 0, 0.9)';
+                nav.style.boxShadow = 'none';
+            }
+        }
+
+        // 事件監聽
+        window.addEventListener('scroll', () => {
+            revealOnScroll();
+            animateSkillBars();
+            handleNavScroll();
+        });
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            revealOnScroll();
+            animateSkillBars();
+        });
+
+        // 滑鼠跟隨效果（選擇性）
+        document.addEventListener('mousemove', (e) => {
+            const hero = document.querySelector('.hero');
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            
+            hero.style.transform = `perspective(1000px) rotateY(${x}deg) rotateX(${-y}deg)`;
+        });
+
+        // 鍵盤快捷鍵
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ') {
+                e.preventDefault();
+                document.getElementById('energyBurst').classList.add('active');
+                setTimeout(() => {
+                    document.getElementById('energyBurst').classList.remove('active');
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>
